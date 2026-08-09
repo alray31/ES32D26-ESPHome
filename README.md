@@ -259,7 +259,7 @@ Deux capteurs de diagnostic exposent la qualité du signal WiFi : la puissance b
 
 ## Sécurité et secrets
 
-Ce firmware utilise les composants standards `api:` (avec chiffrement) et `ota:` (avec mot de passe) d'ESPHome, ainsi qu'un point d'accès de secours WiFi protégé par mot de passe. **Les identifiants et clés ne doivent jamais être commités en clair dans un dépôt public.** Il est fortement recommandé d'utiliser le mécanisme `secrets.yaml` d'ESPHome pour toutes les valeurs sensibles (clé de chiffrement API, mot de passe OTA, identifiants WiFi, mot de passe du point d'accès de secours), et de s'assurer que ce fichier est exclu du contrôle de version (`.gitignore`).
+Ce firmware utilise les composants standards `api:` (avec chiffrement) et `ota:` (avec mot de passe) d'ESPHome, ainsi qu'un point d'accès de secours WiFi protégé par mot de passe. **Les identifiants et clés ne doivent jamais être partagés.** Il est fortement recommandé d'utiliser le mécanisme `secrets.yaml` d'ESPHome pour toutes les valeurs sensibles (clé de chiffrement API, mot de passe OTA, identifiants WiFi, mot de passe du point d'accès de secours). Veuillez vous assurez de définir vos "!secret" dans ESPHome ou de remplacer les lignes demandant un !secret par vos propre informations.
 
 ## Problèmes connus / travaux en cours / à tester
 
@@ -290,7 +290,7 @@ Ce firmware utilise les composants standards `api:` (avec chiffrement) et `ota:`
 - [RS485 / Modbus](#rs485--modbus-1)
 - [Free GPIO Pins](#free-gpio-pins)
 - [WiFi Diagnostics](#wifi-diagnostics)
-- [Security and Secrets](#security-and-secrets)
+- [Security and s](#security-and-secrets)
 - [Known Issues and Work in Progress](#known-issues-and-work-in-progress)
 
 ## Overview
@@ -523,7 +523,7 @@ Two diagnostic sensors expose WiFi signal quality: raw signal strength in dBm, a
 
 ## Security and Secrets
 
-This firmware uses ESPHome's standard `api:` (with encryption) and `ota:` (with password) components, as well as a password-protected WiFi fallback access point. **Credentials and keys must never be committed in plain text to a public repository.** It is strongly recommended to use ESPHome's `secrets.yaml` mechanism for all sensitive values (API encryption key, OTA password, WiFi credentials, fallback access point password), and to make sure this file is excluded from version control (`.gitignore`).
+This firmware uses ESPHome's standard api: (with encryption) and ota: (with password) components, as well as a password-protected WiFi fallback access point. Credentials and keys must never be shared. It is strongly recommended to use ESPHome's secrets.yaml mechanism for all sensitive values (API encryption key, OTA password, WiFi credentials, fallback access point password). Please make sure to define your !secret entries in ESPHome, or replace the lines requiring a !secret with your own information.
 
 ## Known Issues and Work in Progress
 
