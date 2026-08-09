@@ -769,9 +769,6 @@ sensor:
       return 1.0f + (x - lo_r) * gain;
     filters:
       - round: 1
-  # Current inputs — all on ADC1, work with WiFi active
-  # Shunt resistor on ES32A08 is 91 ohm (4mA=0.364V, 20mA=1.82V)
-  # Adjust min_v/max_v if your board uses a different shunt value
   - platform: adc
     pin:
       number: GPIO34
@@ -782,8 +779,6 @@ sensor:
     attenuation: auto
     update_interval: 5s
     filters:
-      # Pas de clamp ici volontairement - on laisse passer les valeurs sous 4mA (négatives dans
-      # cette échelle brute) pour que la calibration ci-dessous puisse les traiter correctement.
       - lambda: |-
           float min_v = 0.364;
           float max_v = 1.82;
