@@ -1,46 +1,3 @@
-esphome:
-  name: "es32d26"
-  friendly_name: "ES32D26-PLC"
-  on_boot:
-    priority: -100
-    then:
-      - lambda: |-
-          // Confirme que le port RS485/UART est initialisé.
-          id(rs485_ready).publish_state(true);
-
-          // Applique le mode de démarrage choisi (via select) pour chaque relais.
-          // Tourne en priorité très basse pour s'assurer que les selects/globals sont déjà restaurés.
-          if (id(relay_ch1_boot_mode).current_option() == "Toujours ON") { id(relay_ch1).turn_on(); }
-          else if (id(relay_ch1_boot_mode).current_option() == "Toujours OFF") { id(relay_ch1).turn_off(); }
-          else { if (id(relay_ch1_last_state)) id(relay_ch1).turn_on(); else id(relay_ch1).turn_off(); }
-
-          if (id(relay_ch2_boot_mode).current_option() == "Toujours ON") { id(relay_ch2).turn_on(); }
-          else if (id(relay_ch2_boot_mode).current_option() == "Toujours OFF") { id(relay_ch2).turn_off(); }
-          else { if (id(relay_ch2_last_state)) id(relay_ch2).turn_on(); else id(relay_ch2).turn_off(); }
-
-          if (id(relay_ch3_boot_mode).current_option() == "Toujours ON") { id(relay_ch3).turn_on(); }
-          else if (id(relay_ch3_boot_mode).current_option() == "Toujours OFF") { id(relay_ch3).turn_off(); }
-          else { if (id(relay_ch3_last_state)) id(relay_ch3).turn_on(); else id(relay_ch3).turn_off(); }
-
-          if (id(relay_ch4_boot_mode).current_option() == "Toujours ON") { id(relay_ch4).turn_on(); }
-          else if (id(relay_ch4_boot_mode).current_option() == "Toujours OFF") { id(relay_ch4).turn_off(); }
-          else { if (id(relay_ch4_last_state)) id(relay_ch4).turn_on(); else id(relay_ch4).turn_off(); }
-
-          if (id(relay_ch5_boot_mode).current_option() == "Toujours ON") { id(relay_ch5).turn_on(); }
-          else if (id(relay_ch5_boot_mode).current_option() == "Toujours OFF") { id(relay_ch5).turn_off(); }
-          else { if (id(relay_ch5_last_state)) id(relay_ch5).turn_on(); else id(relay_ch5).turn_off(); }
-
-          if (id(relay_ch6_boot_mode).current_option() == "Toujours ON") { id(relay_ch6).turn_on(); }
-          else if (id(relay_ch6_boot_mode).current_option() == "Toujours OFF") { id(relay_ch6).turn_off(); }
-          else { if (id(relay_ch6_last_state)) id(relay_ch6).turn_on(); else id(relay_ch6).turn_off(); }
-
-          if (id(relay_ch7_boot_mode).current_option() == "Toujours ON") { id(relay_ch7).turn_on(); }
-          else if (id(relay_ch7_boot_mode).current_option() == "Toujours OFF") { id(relay_ch7).turn_off(); }
-          else { if (id(relay_ch7_last_state)) id(relay_ch7).turn_on(); else id(relay_ch7).turn_off(); }
-
-          if (id(relay_ch8_boot_mode).current_option() == "Toujours ON") { id(relay_ch8).turn_on(); }
-          else if (id(relay_ch8_boot_mode).current_option() == "Toujours OFF") { id(relay_ch8).turn_off(); }
-          else { if (id(relay_ch8_last_state)) id(relay_ch8).turn_on(); else id(relay_ch8).turn_off(); }
 esp32:
   board: esp32dev
   framework:
@@ -48,26 +5,61 @@ esp32:
     advanced:
       minimum_chip_revision: "3.1"
       sram1_as_iram: true
-logger:
-  # baud_rate: 0 désactive la sortie log par UART matériel (GPIO1/GPIO3) - nécessaire car ces
-  # broches sont maintenant utilisées pour le RS485. Les logs restent disponibles par WiFi/API
-  baud_rate: 0
-  logs:
-    component: DEBUG
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: ES32D26 PLC Fallback Hotspot
+    password: !secret ap_password
 api:
   encryption:
     key: !secret api_key
 ota:
   - platform: esphome
     password: !secret ota_password
-wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
-  ap:
-    ssid: "ES32D26 Fallback Hotspot"
-    password: !secret ap_password
+esphome:
+  name: es32d26-plc
+  friendly_name: ES32D26 PLC
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          // Confirme que le port RS485/UART est initialisé.
+          id(rs485_ready).publish_state(true);
+          // Applique le mode de démarrage choisi (via select) pour chaque relais.
+          // Tourne en priorité très basse pour s'assurer que les selects/globals sont déjà restaurés.
+          if (id(relay_ch1_boot_mode).current_option() == "Toujours ON") { id(relay_ch1).turn_on(); }
+          else if (id(relay_ch1_boot_mode).current_option() == "Toujours OFF") { id(relay_ch1).turn_off(); }
+          else { if (id(relay_ch1_last_state)) id(relay_ch1).turn_on(); else id(relay_ch1).turn_off(); }
+          if (id(relay_ch2_boot_mode).current_option() == "Toujours ON") { id(relay_ch2).turn_on(); }
+          else if (id(relay_ch2_boot_mode).current_option() == "Toujours OFF") { id(relay_ch2).turn_off(); }
+          else { if (id(relay_ch2_last_state)) id(relay_ch2).turn_on(); else id(relay_ch2).turn_off(); }
+          if (id(relay_ch3_boot_mode).current_option() == "Toujours ON") { id(relay_ch3).turn_on(); }
+          else if (id(relay_ch3_boot_mode).current_option() == "Toujours OFF") { id(relay_ch3).turn_off(); }
+          else { if (id(relay_ch3_last_state)) id(relay_ch3).turn_on(); else id(relay_ch3).turn_off(); }
+          if (id(relay_ch4_boot_mode).current_option() == "Toujours ON") { id(relay_ch4).turn_on(); }
+          else if (id(relay_ch4_boot_mode).current_option() == "Toujours OFF") { id(relay_ch4).turn_off(); }
+          else { if (id(relay_ch4_last_state)) id(relay_ch4).turn_on(); else id(relay_ch4).turn_off(); }
+          if (id(relay_ch5_boot_mode).current_option() == "Toujours ON") { id(relay_ch5).turn_on(); }
+          else if (id(relay_ch5_boot_mode).current_option() == "Toujours OFF") { id(relay_ch5).turn_off(); }
+          else { if (id(relay_ch5_last_state)) id(relay_ch5).turn_on(); else id(relay_ch5).turn_off(); }
+          if (id(relay_ch6_boot_mode).current_option() == "Toujours ON") { id(relay_ch6).turn_on(); }
+          else if (id(relay_ch6_boot_mode).current_option() == "Toujours OFF") { id(relay_ch6).turn_off(); }
+          else { if (id(relay_ch6_last_state)) id(relay_ch6).turn_on(); else id(relay_ch6).turn_off(); }
+          if (id(relay_ch7_boot_mode).current_option() == "Toujours ON") { id(relay_ch7).turn_on(); }
+          else if (id(relay_ch7_boot_mode).current_option() == "Toujours OFF") { id(relay_ch7).turn_off(); }
+          else { if (id(relay_ch7_last_state)) id(relay_ch7).turn_on(); else id(relay_ch7).turn_off(); }
+          if (id(relay_ch8_boot_mode).current_option() == "Toujours ON") { id(relay_ch8).turn_on(); }
+          else if (id(relay_ch8_boot_mode).current_option() == "Toujours OFF") { id(relay_ch8).turn_off(); }
+          else { if (id(relay_ch8_last_state)) id(relay_ch8).turn_on(); else id(relay_ch8).turn_off(); }
+logger:
+  # baud_rate: 0 désactive la sortie log par UART matériel (GPIO1/GPIO3) - nécessaire car ces
+  # broches sont maintenant utilisées pour le RS485. Les logs restent disponibles par WiFi/API
+  # (tableau de bord ESPHome), comme c'est déjà l'usage habituel ici.
+  baud_rate: 0
+  logs:
+    component: DEBUG
 captive_portal:
-
 ######################
 ### section relais ###
 ######################
@@ -175,8 +167,7 @@ switch:
       - globals.set: {id: relay_ch8_last_state, value: 'true'}
     on_turn_off:
       - globals.set: {id: relay_ch8_last_state, value: 'false'}
-
-# Master switch pour allumer et éteindre tout les relais en même temps (optionel):
+# Master switch pour allumer et éteindre tout les relais en même temps (optionel pourrait être supprimée):
   - platform: template
     name: "CH 1-8 - All Relays"
     id: master_switch
@@ -211,7 +202,6 @@ switch:
       - switch.turn_off: relay_ch6
       - switch.turn_off: relay_ch7
       - switch.turn_off: relay_ch8
-
 ##################################
 ### Section entrées numériques ###
 ##################################
@@ -286,7 +276,6 @@ binary_sensor:
       sn74hc165: sn74hc165_hub
       number: 7
       inverted: true
-
 ###################################
 ### Section sorties analogiques ###
 ###################################
@@ -302,7 +291,6 @@ output:
   - platform: esp32_dac
     pin: GPIO26
     id: dac_ch2
-
 globals:
   - id: ch1_mode_current   # false = Vo1 (0-10V), true = Io1 (0-20mA)
     type: bool
@@ -345,7 +333,72 @@ globals:
     type: bool
     restore_value: true
     initial_value: 'false'
-
+  # --- Valeurs brutes capturées pour la calibration Vi1-4/Ii1-4 (2 points), via les boutons de
+  # capture uniquement - pas de curseur éditable dans Home Assistant pour ces valeurs.
+  - id: vi1_cal_1v_read
+    type: float
+    restore_value: true
+    initial_value: '1.0'
+  - id: vi1_cal_10v_read
+    type: float
+    restore_value: true
+    initial_value: '10.0'
+  - id: vi2_cal_1v_read
+    type: float
+    restore_value: true
+    initial_value: '1.0'
+  - id: vi2_cal_10v_read
+    type: float
+    restore_value: true
+    initial_value: '10.0'
+  - id: vi3_cal_1v_read
+    type: float
+    restore_value: true
+    initial_value: '1.0'
+  - id: vi3_cal_10v_read
+    type: float
+    restore_value: true
+    initial_value: '10.0'
+  - id: vi4_cal_1v_read
+    type: float
+    restore_value: true
+    initial_value: '1.0'
+  - id: vi4_cal_10v_read
+    type: float
+    restore_value: true
+    initial_value: '10.0'
+  - id: ii1_cal_4ma_read
+    type: float
+    restore_value: true
+    initial_value: '4.0'
+  - id: ii1_cal_20ma_read
+    type: float
+    restore_value: true
+    initial_value: '20.0'
+  - id: ii2_cal_4ma_read
+    type: float
+    restore_value: true
+    initial_value: '4.0'
+  - id: ii2_cal_20ma_read
+    type: float
+    restore_value: true
+    initial_value: '20.0'
+  - id: ii3_cal_4ma_read
+    type: float
+    restore_value: true
+    initial_value: '4.0'
+  - id: ii3_cal_20ma_read
+    type: float
+    restore_value: true
+    initial_value: '20.0'
+  - id: ii4_cal_4ma_read
+    type: float
+    restore_value: true
+    initial_value: '4.0'
+  - id: ii4_cal_20ma_read
+    type: float
+    restore_value: true
+    initial_value: '20.0'
 select:
   - platform: template
     name: "Sortie analogique 1 - mode d'opération"
@@ -371,7 +424,6 @@ select:
     set_action:
       - lambda: |-
           id(ch2_mode_current) = (x == "Courant 0-20mA (Io2)");
-
   # --- Mode de démarrage par relais, ajustable depuis Home Assistant, persiste via restore_value ---
   - platform: template
     name: "CH1 Relay - Mode démarrage"
@@ -429,7 +481,6 @@ select:
     restore_value: true
     options: ["Toujours OFF", "Toujours ON", "Dernier état"]
     initial_option: "Toujours OFF"
-
 number:
   # --- Contrôles principaux (0-100%) ---
   - platform: template
@@ -461,7 +512,6 @@ number:
     set_action:
       - lambda: |-
           id(dac_ch2).set_level(x / 100.0);
-
   # --- Calibration Vo1/Io1 en 3 points (0%, 50%, 100%), ajustable depuis Home Assistant, persiste via restore_value ---
   - platform: template
     name: "Calib Vo1 - Valeur à 0%"
@@ -523,7 +573,6 @@ number:
     optimistic: true
     restore_value: true
     initial_value: 20.0
-
   # --- Calibration Vo2/Io2 en 3 points ---
   - platform: template
     name: "Calib Vo2 - Valeur à 0%"
@@ -585,116 +634,6 @@ number:
     optimistic: true
     restore_value: true
     initial_value: 20.0
-
-  # --- Calibration Vi1 (2 points), ajustable depuis Home Assistant, persiste via restore_value ---
-  # Entre la valeur réellement appliquée (référence précise) et la valeur lue par le ESP32 à ce
-  # même point, pour 2 points différents. Le firmware calcule automatiquement le gain et le
-  # décalage à partir de ces 2 points et corrige chaque lecture du bouton de mesure ponctuelle.
-  - platform: template
-    name: "Calib Vi1 - Point bas (appliqué)"
-    id: vi1_cal_low_applied
-    min_value: 0
-    max_value: 10
-    step: 0.01
-    unit_of_measurement: "V"
-    optimistic: true
-    restore_value: true
-    initial_value: 6.00
-  - platform: template
-    name: "Calib Vi1 - Point bas (lu)"
-    id: vi1_cal_low_read
-    min_value: 0
-    max_value: 10
-    step: 0.01
-    unit_of_measurement: "V"
-    optimistic: true
-    restore_value: true
-    initial_value: 6.11
-  - platform: template
-    name: "Calib Vi1 - Point haut (appliqué)"
-    id: vi1_cal_high_applied
-    min_value: 0
-    max_value: 12
-    step: 0.01
-    unit_of_measurement: "V"
-    optimistic: true
-    restore_value: true
-    initial_value: 9.76
-  - platform: template
-    name: "Calib Vi1 - Point haut (lu)"
-    id: vi1_cal_high_read
-    min_value: 0
-    max_value: 12
-    step: 0.01
-    unit_of_measurement: "V"
-    optimistic: true
-    restore_value: true
-    initial_value: 9.92
-
-  # --- Calibration Ii1 (3 points), ajustable depuis Home Assistant ---
-  # Un 2e point (4.1mA) ne suffisait pas à extrapoler correctement jusqu'à 0mA (relation pas
-  # parfaitement linéaire sur toute la plage) - on ajoute donc un point bas réel à 0mA.
-  - platform: template
-    name: "Calib Ii1 - Point bas (appliqué)"
-    id: ii1_cal_low_applied
-    min_value: 0
-    max_value: 20
-    step: 0.01
-    unit_of_measurement: "mA"
-    optimistic: true
-    restore_value: true
-    initial_value: 0.0
-  - platform: template
-    name: "Calib Ii1 - Point bas (lu)"
-    id: ii1_cal_low_read
-    min_value: -10
-    max_value: 20
-    step: 0.01
-    unit_of_measurement: "mA"
-    optimistic: true
-    restore_value: true
-    initial_value: -3.98
-  - platform: template
-    name: "Calib Ii1 - Point milieu (appliqué)"
-    id: ii1_cal_mid_applied
-    min_value: 0
-    max_value: 20
-    step: 0.01
-    unit_of_measurement: "mA"
-    optimistic: true
-    restore_value: true
-    initial_value: 4.1
-  - platform: template
-    name: "Calib Ii1 - Point milieu (lu)"
-    id: ii1_cal_mid_read
-    min_value: 0
-    max_value: 20
-    step: 0.01
-    unit_of_measurement: "mA"
-    optimistic: true
-    restore_value: true
-    initial_value: 0.11
-  - platform: template
-    name: "Calib Ii1 - Point haut (appliqué)"
-    id: ii1_cal_high_applied
-    min_value: 0
-    max_value: 22
-    step: 0.01
-    unit_of_measurement: "mA"
-    optimistic: true
-    restore_value: true
-    initial_value: 20.0
-  - platform: template
-    name: "Calib Ii1 - Point haut (lu)"
-    id: ii1_cal_high_read
-    min_value: 0
-    max_value: 22
-    step: 0.01
-    unit_of_measurement: "mA"
-    optimistic: true
-    restore_value: true
-    initial_value: 20.0
-
 text_sensor:
   - platform: template
     name: "Sortie 1 valeur réelle"
@@ -738,24 +677,36 @@ text_sensor:
       }
       return std::string(buf);
     update_interval: 2s
-
 ####################################
 ### Section entrées anaglogiques ###
 ####################################
 # ATTENTION: Vi1 (GPIO14) et Vi3 (GPIO27) utilisent l'ADC2 du ESP32, qui est partagé avec le WiFi
-# au niveau matériel. le WiFi réserve complètement l'ADC2 tant qu'il tourne.
+# au niveau matériel. Contrairement à ce qu'on pensait au départ, ce n'est pas un conflit occasionnel:
+# le WiFi réserve complètement l'ADC2 tant qu'il tourne (confirmé - échec 100% du temps dans nos tests,
+# y compris avec des réessais en rafale). Confirmé sans dommage matériel sur ces broches (testé par
+# mesure de résistance à la masse, module isolé).
 # Solution retenue: Vi1/Vi3 n'ont plus de lecture automatique périodique (inutile, échoue toujours).
 # À la place, le bouton "Vi1/Vi3 - Mesure ponctuelle" ci-dessous coupe complètement le WiFi, lit les
 # deux broches (plus de conflit possible, ADC2 libre), puis rallume le WiFi. L'appareil disparaît
 # quelques secondes de Home Assistant pendant l'opération (reconnexion WiFi), c'est normal.
 # Vi2 (GPIO33) et Vi4 (GPIO32) sont sur ADC1, non affecté par le WiFi - aucun changement nécessaire.
 sensor:
+  - platform: modbus_controller
+    modbus_controller_id: rs485_test_slave
+    name: "RS485 Test - Registre 0"
+    id: rs485_test_reg0
+    register_type: holding
+    address: 0
+    value_type: U_WORD
+    accuracy_decimals: 0
+    state_class: measurement
+
   # Vi1 (GPIO14, ADC2) - pas de lecture périodique automatique, voir bouton de mesure ponctuelle plus bas.
   - platform: template
     name: "Vi1 Voltage Input"
     id: vi1
     unit_of_measurement: "V"
-    accuracy_decimals: 2
+    accuracy_decimals: 1
     update_interval: never
     icon: "mdi:flash"
   - platform: adc
@@ -763,143 +714,194 @@ sensor:
       number: GPIO33
       mode:
         input: true
-    name: "Vi2 Voltage Input"
-    id: vi2
+    id: vi2_raw
+    internal: true
     attenuation: auto
     update_interval: 5s
-    unit_of_measurement: "V"
-    accuracy_decimals: 2
     filters:
       - lambda: return x / 10.0 * (10.0 + 43.0);
-      - round: 2
+  - platform: template
+    name: "Vi2 Voltage Input"
+    id: vi2
+    unit_of_measurement: "V"
+    accuracy_decimals: 1
+    update_interval: 5s
     icon: "mdi:flash"
+    lambda: |-
+      float x = id(vi2_raw).state;
+      float lo_r = id(vi2_cal_1v_read);
+      float hi_r = id(vi2_cal_10v_read);
+      float gain = (hi_r != lo_r) ? (10.0f - 1.0f) / (hi_r - lo_r) : 1.0f;
+      return 1.0f + (x - lo_r) * gain;
+    filters:
+      - round: 1
   # Vi3 (GPIO27, ADC2) - pas de lecture périodique automatique, voir bouton de mesure ponctuelle plus bas.
   - platform: template
     name: "Vi3 Voltage Input"
     id: vi3
     unit_of_measurement: "V"
-    accuracy_decimals: 2
+    accuracy_decimals: 1
     update_interval: never
     icon: "mdi:flash"
-
   - platform: adc
     pin:
       number: GPIO32
       mode:
         input: true
-    name: "Vi4 Voltage Input"
-    id: vi4
+    id: vi4_raw
+    internal: true
     attenuation: auto
     update_interval: 5s
-    unit_of_measurement: "V"
-    accuracy_decimals: 2
     filters:
       - lambda: return x / 10.0 * (10.0 + 43.0);
-      - round: 2
+  - platform: template
+    name: "Vi4 Voltage Input"
+    id: vi4
+    unit_of_measurement: "V"
+    accuracy_decimals: 1
+    update_interval: 5s
     icon: "mdi:flash"
+    lambda: |-
+      float x = id(vi4_raw).state;
+      float lo_r = id(vi4_cal_1v_read);
+      float hi_r = id(vi4_cal_10v_read);
+      float gain = (hi_r != lo_r) ? (10.0f - 1.0f) / (hi_r - lo_r) : 1.0f;
+      return 1.0f + (x - lo_r) * gain;
+    filters:
+      - round: 1
+  # Current inputs — all on ADC1, work with WiFi active
+  # Shunt resistor on ES32A08 is 91 ohm (4mA=0.364V, 20mA=1.82V)
+  # Adjust min_v/max_v if your board uses a different shunt value
   - platform: adc
     pin:
       number: GPIO34
       mode:
         input: true
-    name: "Ii1 Current Input"
-    id: ii1
+    id: ii1_raw
+    internal: true
     attenuation: auto
     update_interval: 5s
-    unit_of_measurement: "mA"
-    accuracy_decimals: 2
     filters:
+      # Pas de clamp ici volontairement - on laisse passer les valeurs sous 4mA (négatives dans
+      # cette échelle brute) pour que la calibration ci-dessous puisse les traiter correctement.
       - lambda: |-
           float min_v = 0.364;
           float max_v = 1.82;
-          float ma = (x - min_v) * 20.0 / (max_v - min_v);
-          return ma;
-      # Correction 3 points empirique (interpolation par segments) - ajustable depuis Home
-      # Assistant via les curseurs "Calib Ii1". Clamp final ici seulement, après calibration.
-      - lambda: |-
-          float lo_a = id(ii1_cal_low_applied).state;
-          float lo_r = id(ii1_cal_low_read).state;
-          float mid_a = id(ii1_cal_mid_applied).state;
-          float mid_r = id(ii1_cal_mid_read).state;
-          float hi_a = id(ii1_cal_high_applied).state;
-          float hi_r = id(ii1_cal_high_read).state;
-          float corrected;
-          if (x <= mid_r) {
-            float gain = (mid_r != lo_r) ? (mid_a - lo_a) / (mid_r - lo_r) : 1.0f;
-            corrected = lo_a + (x - lo_r) * gain;
-          } else {
-            float gain = (hi_r != mid_r) ? (hi_a - mid_a) / (hi_r - mid_r) : 1.0f;
-            corrected = mid_a + (x - mid_r) * gain;
-          }
-          if (corrected < 0.0) corrected = 0.0;
-          if (corrected > 20.0) corrected = 20.0;
-          return corrected;
-      - round: 2
+          return (x - min_v) * 20.0 / (max_v - min_v);
+  - platform: template
+    name: "Ii1 Current Input"
+    id: ii1
+    unit_of_measurement: "mA"
+    accuracy_decimals: 1
+    update_interval: 5s
     icon: "mdi:current-dc"
+    lambda: |-
+      float x = id(ii1_raw).state;
+      float lo_r = id(ii1_cal_4ma_read);
+      float hi_r = id(ii1_cal_20ma_read);
+      float gain = (hi_r != lo_r) ? (20.0f - 4.0f) / (hi_r - lo_r) : 1.0f;
+      float corrected = 4.0f + (x - lo_r) * gain;
+      if (corrected < 0.0) corrected = 0.0;
+      if (corrected > 20.0) corrected = 20.0;
+      return corrected;
+    filters:
+      - round: 1
   - platform: adc
     pin:
       number: GPIO39
       mode:
         input: true
-    name: "Ii2 Current Input"
-    id: ii2
+    id: ii2_raw
+    internal: true
     attenuation: auto
     update_interval: 5s
-    unit_of_measurement: "mA"
-    accuracy_decimals: 2
     filters:
       - lambda: |-
           float min_v = 0.364;
           float max_v = 1.82;
-          float ma = (x - min_v) * 20.0 / (max_v - min_v);
-          if (ma < 0.0) ma = 0.0;
-          if (ma > 20.0) ma = 20.0;
-          return ma;
-      - round: 2
+          return (x - min_v) * 20.0 / (max_v - min_v);
+  - platform: template
+    name: "Ii2 Current Input"
+    id: ii2
+    unit_of_measurement: "mA"
+    accuracy_decimals: 1
+    update_interval: 5s
     icon: "mdi:current-dc"
+    lambda: |-
+      float x = id(ii2_raw).state;
+      float lo_r = id(ii2_cal_4ma_read);
+      float hi_r = id(ii2_cal_20ma_read);
+      float gain = (hi_r != lo_r) ? (20.0f - 4.0f) / (hi_r - lo_r) : 1.0f;
+      float corrected = 4.0f + (x - lo_r) * gain;
+      if (corrected < 0.0) corrected = 0.0;
+      if (corrected > 20.0) corrected = 20.0;
+      return corrected;
+    filters:
+      - round: 1
   - platform: adc
     pin:
       number: GPIO35
       mode:
         input: true
-    name: "Ii3 Current Input"
-    id: ii3
+    id: ii3_raw
+    internal: true
     attenuation: auto
     update_interval: 5s
-    unit_of_measurement: "mA"
-    accuracy_decimals: 2
     filters:
       - lambda: |-
           float min_v = 0.364;
           float max_v = 1.82;
-          float ma = (x - min_v) * 20.0 / (max_v - min_v);
-          if (ma < 0.0) ma = 0.0;
-          if (ma > 20.0) ma = 20.0;
-          return ma;
-      - round: 2
+          return (x - min_v) * 20.0 / (max_v - min_v);
+  - platform: template
+    name: "Ii3 Current Input"
+    id: ii3
+    unit_of_measurement: "mA"
+    accuracy_decimals: 1
+    update_interval: 5s
     icon: "mdi:current-dc"
+    lambda: |-
+      float x = id(ii3_raw).state;
+      float lo_r = id(ii3_cal_4ma_read);
+      float hi_r = id(ii3_cal_20ma_read);
+      float gain = (hi_r != lo_r) ? (20.0f - 4.0f) / (hi_r - lo_r) : 1.0f;
+      float corrected = 4.0f + (x - lo_r) * gain;
+      if (corrected < 0.0) corrected = 0.0;
+      if (corrected > 20.0) corrected = 20.0;
+      return corrected;
+    filters:
+      - round: 1
   - platform: adc
     pin:
       number: GPIO36
       mode:
         input: true
-    name: "Ii4 Current Input"
-    id: ii4
+    id: ii4_raw
+    internal: true
     attenuation: auto
     update_interval: 5s
-    unit_of_measurement: "mA"
-    accuracy_decimals: 2
     filters:
       - lambda: |-
           float min_v = 0.364;
           float max_v = 1.82;
-          float ma = (x - min_v) * 20.0 / (max_v - min_v);
-          if (ma < 0.0) ma = 0.0;
-          if (ma > 20.0) ma = 20.0;
-          return ma;
-      - round: 2
+          return (x - min_v) * 20.0 / (max_v - min_v);
+  - platform: template
+    name: "Ii4 Current Input"
+    id: ii4
+    unit_of_measurement: "mA"
+    accuracy_decimals: 1
+    update_interval: 5s
     icon: "mdi:current-dc"
-
+    lambda: |-
+      float x = id(ii4_raw).state;
+      float lo_r = id(ii4_cal_4ma_read);
+      float hi_r = id(ii4_cal_20ma_read);
+      float gain = (hi_r != lo_r) ? (20.0f - 4.0f) / (hi_r - lo_r) : 1.0f;
+      float corrected = 4.0f + (x - lo_r) * gain;
+      if (corrected < 0.0) corrected = 0.0;
+      if (corrected > 20.0) corrected = 20.0;
+      return corrected;
+    filters:
+      - round: 1
   # --- Signal WiFi ---
   - platform: wifi_signal
     name: "WiFi Signal dBm"
@@ -921,13 +923,12 @@ sensor:
           else if (dbm >= -50) quality = 100;
           else quality = 2 * (dbm + 100);
           return quality;
-
-# Mesure ponctuelle Vi1/Vi3: coupe complètement le WiFi, lit les 2 broches
+# Mesure ponctuelle Vi1/Vi3: coupe complètement le WiFi (pas juste une pause), lit les 2 broches
 # ADC2 sans aucun conflit possible, puis rallume le WiFi. L'appareil disparaît quelques secondes de
-# Home Assistant pendant la reconnexion - normal, la mesure reste affichée une fois reconnecté.
+# Home Assistant pendant l'opération (reconnexion WiFi) - normal, la mesure reste affichée une fois reconnecté.
 button:
   - platform: template
-    name: "Vi1 / Vi3 - Mesure ponctuelle"
+    name: "Vi1 et Vi3 - Mesure ponctuelle"
     id: vi1_vi3_manual_read
     icon: "mdi:flash-triangle"
     on_press:
@@ -942,20 +943,186 @@ button:
           int mv3 = analogReadMilliVolts(27);
           float v1_raw = (mv1 / 1000.0f) / 10.0f * (10.0f + 43.0f);
           float v3_raw = (mv3 / 1000.0f) / 10.0f * (10.0f + 43.0f);
-
-          // Correction 2 points pour Vi1 (gain + décalage calculés à partir des curseurs de calibration)
-          float lo_a = id(vi1_cal_low_applied).state;
-          float lo_r = id(vi1_cal_low_read).state;
-          float hi_a = id(vi1_cal_high_applied).state;
-          float hi_r = id(vi1_cal_high_read).state;
-          float gain = (hi_r != lo_r) ? (hi_a - lo_a) / (hi_r - lo_r) : 1.0f;
-          float offset = lo_a - gain * lo_r;
-          float v1 = v1_raw * gain + offset;
-
+          // Correction 2 points pour Vi1
+          float lo1_r = id(vi1_cal_1v_read);
+          float hi1_r = id(vi1_cal_10v_read);
+          float gain1 = (hi1_r != lo1_r) ? (10.0f - 1.0f) / (hi1_r - lo1_r) : 1.0f;
+          float v1 = 1.0f + (v1_raw - lo1_r) * gain1;
+          // Correction 2 points pour Vi3 (ses propres curseurs de calibration)
+          float lo3_r = id(vi3_cal_1v_read);
+          float hi3_r = id(vi3_cal_10v_read);
+          float gain3 = (hi3_r != lo3_r) ? (10.0f - 1.0f) / (hi3_r - lo3_r) : 1.0f;
+          float v3 = 1.0f + (v3_raw - lo3_r) * gain3;
           id(vi1).publish_state(v1);
-          id(vi3).publish_state(v3_raw);
+          id(vi3).publish_state(v3);
       - wifi.enable:
-
+  # --- Boutons de capture de calibration (Vi2/Vi4/Ii1-4, sur ADC1 - immédiat, sans coupure WiFi) ---
+  - platform: template
+    name: "Vi2 - Capturer point 1V"
+    id: vi2_capture_1v
+    icon: "mdi:target"
+    on_press:
+      - lambda: |-
+          float v = id(vi2_raw).state;
+          id(vi2_cal_1v_read) = v;
+          ESP_LOGI("calib", "Vi2 point 1V capturé: %.3f V (brut)", v);
+  - platform: template
+    name: "Vi2 - Capturer point 10V"
+    id: vi2_capture_10v
+    icon: "mdi:target"
+    on_press:
+      - lambda: |-
+          float v = id(vi2_raw).state;
+          id(vi2_cal_10v_read) = v;
+          ESP_LOGI("calib", "Vi2 point 10V capturé: %.3f V (brut)", v);
+  - platform: template
+    name: "Vi4 - Capturer point 1V"
+    id: vi4_capture_1v
+    icon: "mdi:target"
+    on_press:
+      - lambda: |-
+          float v = id(vi4_raw).state;
+          id(vi4_cal_1v_read) = v;
+          ESP_LOGI("calib", "Vi4 point 1V capturé: %.3f V (brut)", v);
+  - platform: template
+    name: "Vi4 - Capturer point 10V"
+    id: vi4_capture_10v
+    icon: "mdi:target"
+    on_press:
+      - lambda: |-
+          float v = id(vi4_raw).state;
+          id(vi4_cal_10v_read) = v;
+          ESP_LOGI("calib", "Vi4 point 10V capturé: %.3f V (brut)", v);
+  - platform: template
+    name: "Ii1 - Capturer point 4mA"
+    id: ii1_capture_4ma
+    icon: "mdi:target"
+    on_press:
+      - lambda: |-
+          float v = id(ii1_raw).state;
+          id(ii1_cal_4ma_read) = v;
+          ESP_LOGI("calib", "Ii1 point 4mA capturé: %.3f mA (brut)", v);
+  - platform: template
+    name: "Ii1 - Capturer point 20mA"
+    id: ii1_capture_20ma
+    icon: "mdi:target"
+    on_press:
+      - lambda: |-
+          float v = id(ii1_raw).state;
+          id(ii1_cal_20ma_read) = v;
+          ESP_LOGI("calib", "Ii1 point 20mA capturé: %.3f mA (brut)", v);
+  - platform: template
+    name: "Ii2 - Capturer point 4mA"
+    id: ii2_capture_4ma
+    icon: "mdi:target"
+    on_press:
+      - lambda: |-
+          float v = id(ii2_raw).state;
+          id(ii2_cal_4ma_read) = v;
+          ESP_LOGI("calib", "Ii2 point 4mA capturé: %.3f mA (brut)", v);
+  - platform: template
+    name: "Ii2 - Capturer point 20mA"
+    id: ii2_capture_20ma
+    icon: "mdi:target"
+    on_press:
+      - lambda: |-
+          float v = id(ii2_raw).state;
+          id(ii2_cal_20ma_read) = v;
+          ESP_LOGI("calib", "Ii2 point 20mA capturé: %.3f mA (brut)", v);
+  - platform: template
+    name: "Ii3 - Capturer point 4mA"
+    id: ii3_capture_4ma
+    icon: "mdi:target"
+    on_press:
+      - lambda: |-
+          float v = id(ii3_raw).state;
+          id(ii3_cal_4ma_read) = v;
+          ESP_LOGI("calib", "Ii3 point 4mA capturé: %.3f mA (brut)", v);
+  - platform: template
+    name: "Ii3 - Capturer point 20mA"
+    id: ii3_capture_20ma
+    icon: "mdi:target"
+    on_press:
+      - lambda: |-
+          float v = id(ii3_raw).state;
+          id(ii3_cal_20ma_read) = v;
+          ESP_LOGI("calib", "Ii3 point 20mA capturé: %.3f mA (brut)", v);
+  - platform: template
+    name: "Ii4 - Capturer point 4mA"
+    id: ii4_capture_4ma
+    icon: "mdi:target"
+    on_press:
+      - lambda: |-
+          float v = id(ii4_raw).state;
+          id(ii4_cal_4ma_read) = v;
+          ESP_LOGI("calib", "Ii4 point 4mA capturé: %.3f mA (brut)", v);
+  - platform: template
+    name: "Ii4 - Capturer point 20mA"
+    id: ii4_capture_20ma
+    icon: "mdi:target"
+    on_press:
+      - lambda: |-
+          float v = id(ii4_raw).state;
+          id(ii4_cal_20ma_read) = v;
+          ESP_LOGI("calib", "Ii4 point 20mA capturé: %.3f mA (brut)", v);
+  # --- Boutons de capture de calibration Vi1/Vi3 (ADC2 - coupure WiFi temporaire requise, comme
+  # pour le bouton de mesure ponctuelle ci-dessus) ---
+  - platform: template
+    name: "Vi1 - Capturer point 1V"
+    id: vi1_capture_1v
+    icon: "mdi:target"
+    on_press:
+      - wifi.disable:
+      - delay: 300ms
+      - lambda: |-
+          analogSetPinAttenuation(14, ADC_11db);
+          int mv1 = analogReadMilliVolts(14);
+          float v1_raw = (mv1 / 1000.0f) / 10.0f * (10.0f + 43.0f);
+          id(vi1_cal_1v_read) = v1_raw;
+          ESP_LOGI("calib", "Vi1 point 1V capturé: %.3f V (brut)", v1_raw);
+      - wifi.enable:
+  - platform: template
+    name: "Vi1 - Capturer point 10V"
+    id: vi1_capture_10v
+    icon: "mdi:target"
+    on_press:
+      - wifi.disable:
+      - delay: 300ms
+      - lambda: |-
+          analogSetPinAttenuation(14, ADC_11db);
+          int mv1 = analogReadMilliVolts(14);
+          float v1_raw = (mv1 / 1000.0f) / 10.0f * (10.0f + 43.0f);
+          id(vi1_cal_10v_read) = v1_raw;
+          ESP_LOGI("calib", "Vi1 point 10V capturé: %.3f V (brut)", v1_raw);
+      - wifi.enable:
+  - platform: template
+    name: "Vi3 - Capturer point 1V"
+    id: vi3_capture_1v
+    icon: "mdi:target"
+    on_press:
+      - wifi.disable:
+      - delay: 300ms
+      - lambda: |-
+          analogSetPinAttenuation(27, ADC_11db);
+          int mv3 = analogReadMilliVolts(27);
+          float v3_raw = (mv3 / 1000.0f) / 10.0f * (10.0f + 43.0f);
+          id(vi3_cal_1v_read) = v3_raw;
+          ESP_LOGI("calib", "Vi3 point 1V capturé: %.3f V (brut)", v3_raw);
+      - wifi.enable:
+  - platform: template
+    name: "Vi3 - Capturer point 10V"
+    id: vi3_capture_10v
+    icon: "mdi:target"
+    on_press:
+      - wifi.disable:
+      - delay: 300ms
+      - lambda: |-
+          analogSetPinAttenuation(27, ADC_11db);
+          int mv3 = analogReadMilliVolts(27);
+          float v3_raw = (mv3 / 1000.0f) / 10.0f * (10.0f + 43.0f);
+          id(vi3_cal_10v_read) = v3_raw;
+          ESP_LOGI("calib", "Vi3 point 10V capturé: %.3f V (brut)", v3_raw);
+      - wifi.enable:
 #############################
 ### Section RS485 / Modbus ###
 #############################
@@ -971,7 +1138,11 @@ uart:
   rx_pin: GPIO3
   baud_rate: 9600
   flow_control_pin: GPIO21
-
 modbus:
   id: rs485_modbus
   uart_id: rs485_uart
+modbus_controller:
+  - id: rs485_test_slave
+    address: 0x01
+    modbus_id: rs485_modbus
+    update_interval: 5s
