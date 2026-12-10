@@ -1,25 +1,28 @@
-esp32:
-  board: esp32dev
-  framework:
-    type: arduino
-    advanced:
-      minimum_chip_revision: "3.1"
-      sram1_as_iram: true
-wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
-  ap:
-    ssid: ES32D26 PLC Fallback Hotspot
-    password: !secret ap_password
-api:
-  encryption:
-    key: !secret api_encryption_key
-ota:
-  - platform: esphome
-    password: !secret ota_password
-esphome:
+# ============================================================
+# Eletechsup ES32D26 - Firmware ESPHome (version française)
+# Module ESP32 DevKit 38 broches (ESP32-WROOM-32D / 32U)
+# https://github.com/alray31/ES32D26-ESPHome
+# ============================================================
+# Ce fichier est le PACKAGE de l'appareil. Ne le copiez pas :
+# référencez-le depuis votre propre petit YAML (voir
+# ES32D26-francais-minimal.yaml). ESPHome télécharge alors la
+# dernière version depuis GitHub à chaque compilation, donc les
+# corrections et nouveautés de ce dépôt arrivent sur chaque
+# appareil à sa prochaine mise à jour.
+# ============================================================
+
+substitutions:
+  # Valeurs par défaut - à remplacer dans votre propre YAML
   name: es32d26-plc
-  friendly_name: ES32D26 PLC
+  friendly_name: "ES32D26 PLC"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  name_add_mac_suffix: false
+  project:
+    name: alray31.es32d26-esphome
+    version: "2.0.0"
   on_boot:
     priority: -100
     then:
@@ -52,6 +55,34 @@ esphome:
           if (id(relay_ch8_boot_mode).current_option() == "Toujours ON") { id(relay_ch8).turn_on(); }
           else if (id(relay_ch8_boot_mode).current_option() == "Toujours OFF") { id(relay_ch8).turn_off(); }
           else { if (id(relay_ch8_last_state)) id(relay_ch8).turn_on(); else id(relay_ch8).turn_off(); }
+
+# Permet au tableau de bord ESPHome d'"adopter" l'appareil et de
+# générer un petit YAML qui pointe vers ce package.
+dashboard_import:
+  package_import_url: github://alray31/ES32D26-ESPHome/ES32D26-francais.yaml@main
+  import_full_config: false
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+    advanced:
+      minimum_chip_revision: "3.1"
+      sram1_as_iram: true
+
+# Les identifiants WiFi et les mots de passe API / OTA / point d'accès
+# sont définis dans VOTRE yaml (les !secret ne peuvent pas être lus
+# depuis un package distant).
+api:
+
+ota:
+  - platform: esphome
+    id: ota_esphome
+
+wifi:
+  ap:
+    ssid: "ES32D26 PLC Fallback Hotspot"
+
 logger:
   # baud_rate: 0 désactive la sortie log par UART matériel (GPIO1/GPIO3) - nécessaire car ces
   # broches sont maintenant utilisées pour le RS485. Les logs restent disponibles par WiFi/API

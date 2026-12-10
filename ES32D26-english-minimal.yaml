@@ -1,0 +1,41 @@
+# ============================================================
+# Eletechsup ES32D26 - minimal user configuration (EN)
+# https://github.com/alray31/ES32D26-ESPHome
+# ============================================================
+# Copy this file into your ESPHome configuration folder (or paste
+# it into a new device in the Home Assistant ESPHome dashboard)
+# and adjust the values below. Everything else (relays, inputs,
+# analog outputs/inputs, calibration, RS485...) comes from the
+# package on GitHub and is downloaded again at every compile, so
+# your device gets the latest version of the firmware each time
+# you click "Install".
+# ============================================================
+
+substitutions:
+  name: es32d26-plc               # hostname (lowercase, digits, dashes)
+  friendly_name: "ES32D26 PLC"    # name shown in Home Assistant
+
+packages:
+  es32d26:
+    url: https://github.com/alray31/ES32D26-ESPHome
+    ref: main
+    files: [ES32D26-english.yaml]
+    refresh: 0s   # always fetch the latest version when compiling
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - id: !extend ota_esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    password: !secret ap_password
