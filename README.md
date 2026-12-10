@@ -78,10 +78,6 @@ packages:
     files: [ES32D26-francais.yaml]   # ou ES32D26-english.yaml pour les entités en anglais
     refresh: 0s   # toujours récupérer la dernière version à la compilation
 
-esphome:
-  name: ${name}
-  friendly_name: ${friendly_name}
-
 api:
   encryption:
     key: !secret api_encryption_key
@@ -98,7 +94,7 @@ wifi:
 ```
 
 1. Dans le tableau de bord ESPHome de Home Assistant, créez un nouvel appareil (ou ouvrez celui existant) et remplacez son contenu par le YAML ci-dessus.
-2. Ajustez `name` et `friendly_name`, et vérifiez que les secrets (`api_encryption_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`) existent dans votre `secrets.yaml` d'ESPHome.
+2. Ajustez `name` et `friendly_name` (le package s'en sert pour le bloc `esphome:`, inutile de le répéter), et vérifiez que les secrets (`api_encryption_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`) existent dans votre `secrets.yaml` d'ESPHome.
 3. Cliquez sur **Installer**. ESPHome télécharge le package depuis ce dépôt, le compile avec vos réglages et flashe l'appareil (par câble la première fois, puis sans fil).
 
 > **Note :** les `!secret` doivent rester dans votre propre YAML : ESPHome ne peut pas lire les secrets qui se trouvent dans un package distant.
@@ -424,10 +420,6 @@ packages:
     files: [ES32D26-english.yaml]   # or ES32D26-francais.yaml for French entity names
     refresh: 0s   # always fetch the latest version when compiling
 
-esphome:
-  name: ${name}
-  friendly_name: ${friendly_name}
-
 api:
   encryption:
     key: !secret api_encryption_key
@@ -444,7 +436,7 @@ wifi:
 ```
 
 1. In the Home Assistant ESPHome dashboard, create a new device (or open the existing one) and replace its content with the YAML above.
-2. Adjust `name` and `friendly_name`, and make sure the secrets (`api_encryption_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`) exist in your ESPHome `secrets.yaml`.
+2. Adjust `name` and `friendly_name` (the package uses them for the `esphome:` block, no need to repeat it), and make sure the secrets (`api_encryption_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`) exist in your ESPHome `secrets.yaml`.
 3. Click **Install**. ESPHome downloads the package from this repository, compiles it with your own settings and flashes the device (wired the first time, wirelessly afterwards).
 
 > **Note:** `!secret` entries must stay in your own YAML: ESPHome cannot resolve secrets that are inside a remote package.

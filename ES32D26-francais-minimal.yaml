@@ -22,10 +22,6 @@ packages:
     files: [ES32D26-francais.yaml]
     refresh: 0s   # toujours récupérer la dernière version à la compilation
 
-esphome:
-  name: ${name}
-  friendly_name: ${friendly_name}
-
 api:
   encryption:
     key: !secret api_encryption_key
