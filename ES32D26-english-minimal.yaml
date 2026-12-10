@@ -15,6 +15,9 @@ substitutions:
   name: es32d26-plc               # hostname (lowercase, digits, dashes)
   friendly_name: "ES32D26 PLC"    # name shown in Home Assistant
 
+  # Older or unknown ESP32 module? Uncomment (see README):
+  # min_chip_revision: "0.0"
+  # sram1_as_iram: "false"
 packages:
   es32d26:
     url: https://github.com/alray31/ES32D26-ESPHome

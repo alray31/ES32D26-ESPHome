@@ -127,6 +127,22 @@ modbus_controller:
 
 > Renommer une entité crée une nouvelle entité dans Home Assistant (l'ancienne devient indisponible et peut être supprimée).
 
+### Autres modules ESP32 (révision de puce, `sram1_as_iram`)
+
+Le package est réglé pour un module ESP32 récent (révision de puce **3.1**, cas de la plupart des ESP32-WROOM-32D/32U vendus aujourd'hui) avec deux optimisations : `minimum_chip_revision: "3.1"` (code plus compact, mais le firmware refuse de démarrer sur une puce plus ancienne) et `sram1_as_iram: true` (plus de mémoire IRAM, mais exige un bootloader ESP-IDF 5.1 ou plus récent, installé par un flash par câble : une mise à jour OTA ne change pas le bootloader).
+
+Si votre module est plus ancien, ou si vous ne connaissez pas sa révision, désactivez-les dans les `substitutions` de votre YAML :
+
+```yaml
+substitutions:
+  name: es32d26-plc
+  friendly_name: "ES32D26 PLC"
+  min_chip_revision: "0.0"   # compatible avec toutes les révisions de l'ESP32
+  sram1_as_iram: "false"
+```
+
+La révision de votre puce est affichée par esptool au début de n'importe quelle commande (par exemple `esptool.py --port COMx chip_id`, qui indique « ESP32-D0WD-V3 (revision v3.1) »). Ces options ne s'appliquent qu'aux modules ESP32 classiques à 38 broches, les seuls compatibles avec le socket de la ES32D26.
+
 ### Adoption par le tableau de bord ESPHome
 
 Le package déclare `dashboard_import` : une carte flashée avec ce firmware et détectée sur le réseau peut être **adoptée** depuis le tableau de bord ESPHome, qui génère alors automatiquement un petit YAML pointant vers ce package.
@@ -468,6 +484,22 @@ modbus_controller:
 ```
 
 > Renaming an entity creates a new entity in Home Assistant (the old one becomes unavailable and can be deleted).
+
+### Other ESP32 modules (chip revision, `sram1_as_iram`)
+
+The package is tuned for a recent ESP32 module (chip revision **3.1**, which covers most ESP32-WROOM-32D/32U sold today) with two optimizations: `minimum_chip_revision: "3.1"` (smaller code, but the firmware refuses to boot on an older chip) and `sram1_as_iram: true` (more IRAM, but requires an ESP-IDF 5.1 or newer bootloader, installed by a wired flash: an OTA update does not change the bootloader).
+
+If your module is older, or you don't know its revision, turn them off in the `substitutions` of your YAML:
+
+```yaml
+substitutions:
+  name: es32d26-plc
+  friendly_name: "ES32D26 PLC"
+  min_chip_revision: "0.0"   # works with every ESP32 revision
+  sram1_as_iram: "false"
+```
+
+Your chip revision is printed by esptool at the start of any command (for example `esptool.py --port COMx chip_id`, which shows "ESP32-D0WD-V3 (revision v3.1)"). These options only apply to classic 38-pin ESP32 modules, the only ones compatible with the ES32D26 socket.
 
 ### ESPHome dashboard adoption
 
