@@ -12,6 +12,7 @@
 
 - [Vue d'ensemble](#vue-densemble)
 - [Prérequis matériel](#prérequis-matériel)
+- [Installation et configuration ESPHome](#installation-et-configuration-esphome)
 - [Architecture générale](#architecture-générale)
 - [Relais (sorties numériques)](#relais-sorties-numériques)
 - [Entrées numériques](#entrées-numériques)
@@ -53,6 +54,86 @@ Le socket de la ES32D26 est conçu pour recevoir un module ESP32 au format **Dev
 
 
 
+
+## Installation et configuration ESPHome
+
+Le firmware est séparé en deux types de fichiers, sur le même modèle que mes autres projets ESPHome :
+
+| Fichier | Rôle |
+|---|---|
+| [`ES32D26-francais.yaml`](ES32D26-francais.yaml) / [`ES32D26-english.yaml`](ES32D26-english.yaml) | **Package de l'appareil** (entités en français ou en anglais) : relais, entrées, sorties et entrées analogiques, calibration, RS485, diagnostics. Maintenu dans ce dépôt. **Ne pas le copier.** |
+| [`ES32D26-francais-minimal.yaml`](ES32D26-francais-minimal.yaml) / [`ES32D26-english-minimal.yaml`](ES32D26-english-minimal.yaml) | **Votre configuration** : nom de l'appareil, WiFi et identifiants API/OTA. C'est ce fichier que vous copiez dans ESPHome. |
+
+Votre YAML dans Home Assistant ne contient que le strict minimum et va chercher le package complet directement sur GitHub, sous forme de [package distant ESPHome](https://esphome.io/components/packages.html#remote-git-packages) :
+
+```yaml
+substitutions:
+  name: es32d26-plc               # nom d'hôte (minuscules, chiffres, tirets)
+  friendly_name: "ES32D26 PLC"    # nom affiché dans Home Assistant
+
+packages:
+  es32d26:
+    url: https://github.com/alray31/ES32D26-ESPHome
+    ref: main
+    files: [ES32D26-francais.yaml]   # ou ES32D26-english.yaml pour les entités en anglais
+    refresh: 0s   # toujours récupérer la dernière version à la compilation
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - id: !extend ota_esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    password: !secret ap_password
+```
+
+1. Dans le tableau de bord ESPHome de Home Assistant, créez un nouvel appareil (ou ouvrez celui existant) et remplacez son contenu par le YAML ci-dessus.
+2. Ajustez `name` et `friendly_name`, et vérifiez que les secrets (`api_encryption_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`) existent dans votre `secrets.yaml` d'ESPHome.
+3. Cliquez sur **Installer**. ESPHome télécharge le package depuis ce dépôt, le compile avec vos réglages et flashe l'appareil (par câble la première fois, puis sans fil).
+
+> **Note :** les `!secret` doivent rester dans votre propre YAML : ESPHome ne peut pas lire les secrets qui se trouvent dans un package distant.
+
+### Mise à jour
+
+Comme le package est récupéré sur GitHub à chaque compilation (`refresh: 0s`), toute modification publiée dans ce dépôt arrive sur votre carte à la prochaine installation : cliquez sur **Installer** → **Sans fil** (ou **Mettre à jour**) dans ESPHome. Aucun fichier à recopier. Pour figer votre appareil sur une version précise, remplacez `ref: main` par une étiquette (tag) ou un hash de commit.
+
+> **Migration depuis l'ancien YAML complet :** remplacez le contenu du YAML de votre appareil par le fichier minimal, en gardant le même `name` (`es32d26-plc` par défaut), puis faites une installation sans fil. Les entités gardent les mêmes noms et identifiants, et les réglages sauvegardés (modes de démarrage, calibration) sont conservés.
+
+### Personnalisation
+
+Tout ce que vous ajoutez dans votre YAML est fusionné par-dessus le package. Vous pouvez donc ajouter des composants (capteurs I2C sur les broches libres, `web_server:`, etc.), renommer une entité avec `!extend`, ou retirer un élément avec `!remove`, sans copier le firmware complet. Exemple : renommer le relais 1 et remplacer le bloc Modbus de test par votre propre appareil :
+
+```yaml
+switch:
+  - id: !extend relay_ch1
+    name: "Pompe"
+
+sensor:
+  - id: !remove rs485_test_reg0
+
+modbus_controller:
+  - id: !remove rs485_test_slave
+  - id: mon_appareil_modbus
+    address: 0x02
+    modbus_id: rs485_modbus
+    update_interval: 10s
+```
+
+> Renommer une entité crée une nouvelle entité dans Home Assistant (l'ancienne devient indisponible et peut être supprimée).
+
+### Adoption par le tableau de bord ESPHome
+
+Le package déclare `dashboard_import` : une carte flashée avec ce firmware et détectée sur le réseau peut être **adoptée** depuis le tableau de bord ESPHome, qui génère alors automatiquement un petit YAML pointant vers ce package.
 
 ## Architecture générale
 
@@ -259,7 +340,7 @@ Deux capteurs de diagnostic exposent la qualité du signal WiFi : la puissance b
 
 ## Sécurité et secrets
 
-Ce firmware utilise les composants standards `api:` (avec chiffrement) et `ota:` (avec mot de passe) d'ESPHome, ainsi qu'un point d'accès de secours WiFi protégé par mot de passe. **Les identifiants et clés ne doivent jamais être partagés.** Il est fortement recommandé d'utiliser le mécanisme `secrets.yaml` d'ESPHome pour toutes les valeurs sensibles (clé de chiffrement API, mot de passe OTA, identifiants WiFi, mot de passe du point d'accès de secours). Veuillez vous assurez de définir vos "!secret" dans ESPHome ou de remplacer les lignes demandant un !secret par vos propre informations.
+Ce firmware utilise les composants standards `api:` (avec chiffrement) et `ota:` (avec mot de passe) d'ESPHome, ainsi qu'un point d'accès de secours WiFi protégé par mot de passe. **Les identifiants et clés ne doivent jamais être partagés.** Il est fortement recommandé d'utiliser le mécanisme `secrets.yaml` d'ESPHome pour toutes les valeurs sensibles (clé de chiffrement API, mot de passe OTA, identifiants WiFi, mot de passe du point d'accès de secours). Ces `!secret` se trouvent uniquement dans votre YAML minimal (voir [Installation et configuration ESPHome](#installation-et-configuration-esphome)) : le package publié dans ce dépôt ne contient aucun identifiant. Veuillez vous assurer de définir vos `!secret` dans ESPHome ou de remplacer ces lignes par vos propres informations.
 
 ## Problèmes connus / travaux en cours / à tester
 
@@ -282,6 +363,7 @@ Ce firmware utilise les composants standards `api:` (avec chiffrement) et `ota:`
 
 - [Overview](#overview)
 - [Hardware Requirements](#hardware-requirements)
+- [ESPHome Installation and Configuration](#esphome-installation-and-configuration)
 - [General Architecture](#general-architecture)
 - [Relays (Digital Outputs)](#relays-digital-outputs)
 - [Digital Inputs](#digital-inputs)
@@ -290,7 +372,7 @@ Ce firmware utilise les composants standards `api:` (avec chiffrement) et `ota:`
 - [RS485 / Modbus](#rs485--modbus-1)
 - [Free GPIO Pins](#free-gpio-pins)
 - [WiFi Diagnostics](#wifi-diagnostics)
-- [Security and s](#security-and-secrets)
+- [Security and Secrets](#security-and-secrets)
 - [Known Issues and Work in Progress](#known-issues-and-work-in-progress)
 
 ## Overview
@@ -318,6 +400,86 @@ The ES32D26 socket is designed to receive an ESP32 module in the **38-pin DevKit
 - **Before purchasing**, verify that the module's pin order matches what is identified on the ES32D26 socket (usually indicated by silkscreen on the board). ESP32 module manufacturers do not always follow a strictly identical pinout from one model to another.
 
 <img width="282" height="529" alt="image" src="https://github.com/user-attachments/assets/e8b6b069-94cc-49da-9fbf-7accd113ea2a" /><img width="302" height="502" alt="image" src="https://github.com/user-attachments/assets/c22f455e-66fc-411b-8256-c0e3beb18e2a" />
+
+## ESPHome Installation and Configuration
+
+The firmware is split into two kinds of files, following the same layout as my other ESPHome projects:
+
+| File | Role |
+|---|---|
+| [`ES32D26-english.yaml`](ES32D26-english.yaml) / [`ES32D26-francais.yaml`](ES32D26-francais.yaml) | **Device package** (entities in English or French): relays, inputs, analog outputs and inputs, calibration, RS485, diagnostics. Maintained in this repository. **Do not copy it.** |
+| [`ES32D26-english-minimal.yaml`](ES32D26-english-minimal.yaml) / [`ES32D26-francais-minimal.yaml`](ES32D26-francais-minimal.yaml) | **Your configuration**: device name, WiFi and API/OTA credentials. Copy this one into ESPHome. |
+
+Your YAML in Home Assistant only holds the bare minimum and pulls the full package straight from GitHub as an ESPHome [remote package](https://esphome.io/components/packages.html#remote-git-packages):
+
+```yaml
+substitutions:
+  name: es32d26-plc               # hostname (lowercase, digits, dashes)
+  friendly_name: "ES32D26 PLC"    # name shown in Home Assistant
+
+packages:
+  es32d26:
+    url: https://github.com/alray31/ES32D26-ESPHome
+    ref: main
+    files: [ES32D26-english.yaml]   # or ES32D26-francais.yaml for French entity names
+    refresh: 0s   # always fetch the latest version when compiling
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - id: !extend ota_esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    password: !secret ap_password
+```
+
+1. In the Home Assistant ESPHome dashboard, create a new device (or open the existing one) and replace its content with the YAML above.
+2. Adjust `name` and `friendly_name`, and make sure the secrets (`api_encryption_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`) exist in your ESPHome `secrets.yaml`.
+3. Click **Install**. ESPHome downloads the package from this repository, compiles it with your own settings and flashes the device (wired the first time, wirelessly afterwards).
+
+> **Note:** `!secret` entries must stay in your own YAML: ESPHome cannot resolve secrets that are inside a remote package.
+
+### Updating
+
+Because the package is fetched from GitHub at every compile (`refresh: 0s`), any change pushed to this repository reaches your board at its next install: click **Install** → **Wirelessly** (or **Update**) in ESPHome. No file to copy. To lock your device to a specific version, replace `ref: main` with a tag or commit hash.
+
+> **Upgrading from the old full YAML:** replace the content of your device YAML with the minimal file, keep the same `name` (`es32d26-plc` by default), and do one wireless install. Entities keep the same names and ids, and saved settings (boot modes, calibration) are preserved.
+
+### Customizing
+
+Anything you add to your YAML is merged on top of the package, so you can add components (I2C sensors on the free pins, `web_server:`, etc.), rename an entity with `!extend`, or drop an item with `!remove`, without copying the whole firmware. Example: rename relay 1 and replace the Modbus test block with your own device:
+
+```yaml
+switch:
+  - id: !extend relay_ch1
+    name: "Pump"
+
+sensor:
+  - id: !remove rs485_test_reg0
+
+modbus_controller:
+  - id: !remove rs485_test_slave
+  - id: my_modbus_device
+    address: 0x02
+    modbus_id: rs485_modbus
+    update_interval: 10s
+```
+
+> Renaming an entity creates a new entity in Home Assistant (the old one becomes unavailable and can be deleted).
+
+### ESPHome dashboard adoption
+
+The package declares `dashboard_import`, so a board flashed with this firmware and detected on the network can be **adopted** from the ESPHome dashboard: it will generate a small YAML that points to this package automatically.
 
 ## General Architecture
 
@@ -523,7 +685,7 @@ Two diagnostic sensors expose WiFi signal quality: raw signal strength in dBm, a
 
 ## Security and Secrets
 
-This firmware uses ESPHome's standard api: (with encryption) and ota: (with password) components, as well as a password-protected WiFi fallback access point. Credentials and keys must never be shared. It is strongly recommended to use ESPHome's secrets.yaml mechanism for all sensitive values (API encryption key, OTA password, WiFi credentials, fallback access point password). Please make sure to define your !secret entries in ESPHome, or replace the lines requiring a !secret with your own information.
+This firmware uses ESPHome's standard api: (with encryption) and ota: (with password) components, as well as a password-protected WiFi fallback access point. Credentials and keys must never be shared. It is strongly recommended to use ESPHome's secrets.yaml mechanism for all sensitive values (API encryption key, OTA password, WiFi credentials, fallback access point password). These `!secret` entries only live in your minimal YAML (see [ESPHome Installation and Configuration](#esphome-installation-and-configuration)): the package published in this repository contains no credentials. Please make sure to define your `!secret` entries in ESPHome, or replace those lines with your own information.
 
 ## Known Issues and Work in Progress
 
