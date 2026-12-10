@@ -78,10 +78,6 @@ packages:
     files: [ES32D26-francais.yaml]   # ou ES32D26-english.yaml pour les entités en anglais
     refresh: 0s   # toujours récupérer la dernière version à la compilation
 
-esphome:
-  name: ${name}
-  friendly_name: ${friendly_name}
-
 api:
   encryption:
     key: !secret api_encryption_key
@@ -98,7 +94,7 @@ wifi:
 ```
 
 1. Dans le tableau de bord ESPHome de Home Assistant, créez un nouvel appareil (ou ouvrez celui existant) et remplacez son contenu par le YAML ci-dessus.
-2. Ajustez `name` et `friendly_name`, et vérifiez que les secrets (`api_encryption_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`) existent dans votre `secrets.yaml` d'ESPHome.
+2. Ajustez `name` et `friendly_name` (le package s'en sert pour le bloc `esphome:`, inutile de le répéter), et vérifiez que les secrets (`api_encryption_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`) existent dans votre `secrets.yaml` d'ESPHome.
 3. Cliquez sur **Installer**. ESPHome télécharge le package depuis ce dépôt, le compile avec vos réglages et flashe l'appareil (par câble la première fois, puis sans fil).
 
 > **Note :** les `!secret` doivent rester dans votre propre YAML : ESPHome ne peut pas lire les secrets qui se trouvent dans un package distant.
@@ -130,6 +126,22 @@ modbus_controller:
 ```
 
 > Renommer une entité crée une nouvelle entité dans Home Assistant (l'ancienne devient indisponible et peut être supprimée).
+
+### Autres modules ESP32 (révision de puce, `sram1_as_iram`)
+
+Le package est réglé pour un module ESP32 récent (révision de puce **3.1**, cas de la plupart des ESP32-WROOM-32D/32U vendus aujourd'hui) avec deux optimisations : `minimum_chip_revision: "3.1"` (code plus compact, mais le firmware refuse de démarrer sur une puce plus ancienne) et `sram1_as_iram: true` (plus de mémoire IRAM, mais exige un bootloader ESP-IDF 5.1 ou plus récent, installé par un flash par câble : une mise à jour OTA ne change pas le bootloader).
+
+Si votre module est plus ancien, ou si vous ne connaissez pas sa révision, désactivez-les dans les `substitutions` de votre YAML :
+
+```yaml
+substitutions:
+  name: es32d26-plc
+  friendly_name: "ES32D26 PLC"
+  min_chip_revision: "0.0"   # compatible avec toutes les révisions de l'ESP32
+  sram1_as_iram: "false"
+```
+
+La révision de votre puce est affichée par esptool au début de n'importe quelle commande (par exemple `esptool.py --port COMx chip_id`, qui indique « ESP32-D0WD-V3 (revision v3.1) »). Ces options ne s'appliquent qu'aux modules ESP32 classiques à 38 broches, les seuls compatibles avec le socket de la ES32D26.
 
 ### Adoption par le tableau de bord ESPHome
 
@@ -424,10 +436,6 @@ packages:
     files: [ES32D26-english.yaml]   # or ES32D26-francais.yaml for French entity names
     refresh: 0s   # always fetch the latest version when compiling
 
-esphome:
-  name: ${name}
-  friendly_name: ${friendly_name}
-
 api:
   encryption:
     key: !secret api_encryption_key
@@ -444,7 +452,7 @@ wifi:
 ```
 
 1. In the Home Assistant ESPHome dashboard, create a new device (or open the existing one) and replace its content with the YAML above.
-2. Adjust `name` and `friendly_name`, and make sure the secrets (`api_encryption_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`) exist in your ESPHome `secrets.yaml`.
+2. Adjust `name` and `friendly_name` (the package uses them for the `esphome:` block, no need to repeat it), and make sure the secrets (`api_encryption_key`, `ota_password`, `wifi_ssid`, `wifi_password`, `ap_password`) exist in your ESPHome `secrets.yaml`.
 3. Click **Install**. ESPHome downloads the package from this repository, compiles it with your own settings and flashes the device (wired the first time, wirelessly afterwards).
 
 > **Note:** `!secret` entries must stay in your own YAML: ESPHome cannot resolve secrets that are inside a remote package.
@@ -476,6 +484,22 @@ modbus_controller:
 ```
 
 > Renaming an entity creates a new entity in Home Assistant (the old one becomes unavailable and can be deleted).
+
+### Other ESP32 modules (chip revision, `sram1_as_iram`)
+
+The package is tuned for a recent ESP32 module (chip revision **3.1**, which covers most ESP32-WROOM-32D/32U sold today) with two optimizations: `minimum_chip_revision: "3.1"` (smaller code, but the firmware refuses to boot on an older chip) and `sram1_as_iram: true` (more IRAM, but requires an ESP-IDF 5.1 or newer bootloader, installed by a wired flash: an OTA update does not change the bootloader).
+
+If your module is older, or you don't know its revision, turn them off in the `substitutions` of your YAML:
+
+```yaml
+substitutions:
+  name: es32d26-plc
+  friendly_name: "ES32D26 PLC"
+  min_chip_revision: "0.0"   # works with every ESP32 revision
+  sram1_as_iram: "false"
+```
+
+Your chip revision is printed by esptool at the start of any command (for example `esptool.py --port COMx chip_id`, which shows "ESP32-D0WD-V3 (revision v3.1)"). These options only apply to classic 38-pin ESP32 modules, the only ones compatible with the ES32D26 socket.
 
 ### ESPHome dashboard adoption
 

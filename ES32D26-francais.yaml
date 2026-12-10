@@ -15,6 +15,11 @@ substitutions:
   # Valeurs par défaut - à remplacer dans votre propre YAML
   name: es32d26-plc
   friendly_name: "ES32D26 PLC"
+  # Options du module ESP32 (voir README, section « Autres modules ESP32 »).
+  # Valeurs testées avec un ESP32-WROOM-32D/32U récent (révision 3.1).
+  # Pour un module plus ancien ou inconnu : min_chip_revision "0.0" et sram1_as_iram "false".
+  min_chip_revision: "3.1"   # 0.0, 1.0, 1.1, 2.0, 3.0 ou 3.1
+  sram1_as_iram: "true"      # true ou false
 
 esphome:
   name: ${name}
@@ -67,8 +72,8 @@ esp32:
   framework:
     type: arduino
     advanced:
-      minimum_chip_revision: "3.1"
-      sram1_as_iram: true
+      minimum_chip_revision: "${min_chip_revision}"
+      sram1_as_iram: ${sram1_as_iram}
 
 # Les identifiants WiFi et les mots de passe API / OTA / point d'accès
 # sont définis dans VOTRE yaml (les !secret ne peuvent pas être lus
